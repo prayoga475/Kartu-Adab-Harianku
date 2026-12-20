@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kartu Adab Harianku — Siswa</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body class="student-hub-page">
+  <header class="hub-topbar">
+    <div class="hub-topbar-inner">
+      <a href="./index.html" class="brand-mini" id="brandHomeLink">
+        <span class="brand-star" aria-hidden="true">✦</span>
+        <span>Kartu Adab Harianku</span>
+      </a>
+      <button id="logoutBtn" class="btn-back-menu" type="button">
+        ← Kembali ke menu
+      </button>
+    </div>
+  </header>
+
+  <main class="hub-container">
+    <section class="welcome-banner">
+      <div class="welcome-copy">
+        <span class="welcome-tag">Ayo jadi anak hebat!</span>
+        <h1 id="greeting">Halo, Izzatun! 👋</h1>
+        <p>
+          Pilih satu kartu, lalu sentuh perilakunya untuk melihat contoh dan gambar bergerak.
+          Yuk, praktikkan di sekolah!
+        </p>
+        <p id="dateLabel" class="welcome-meta"></p>
+        <p id="teacherNoteBox" class="teacher-note-banner" hidden></p>
+      </div>
+      <div class="welcome-art" aria-hidden="true">
+        <span class="art-sun">🌟</span>
+        <span class="art-books">📚</span>
+      </div>
+    </section>
+
+    <!-- View 1: Hub 3 Kartu -->
+    <section id="hubView" class="hub-section">
+      <div class="hub-section-head">
+        <h2>Jelajahi kartu adab</h2>
+        <p>Ada tiga tempat untuk berlatih berbuat baik. Mau mulai dari mana?</p>
+      </div>
+      <div id="cardsGrid" class="adab-cards-grid"></div>
+    </section>
+
+    <!-- View 2: Detail Kategori (Tab + Accordion 2 Kolom) -->
+    <section id="detailView" class="hub-section" hidden>
+      <div class="detail-head-row">
+        <div>
+          <h2 id="detailTitle">Adab kepada Guru</h2>
+          <p id="detailSubtitle">Sentuh satu perilaku untuk melihat contoh nyata dan ilustrasinya.</p>
+          <p id="detailProgressMeta" class="detail-progress-meta"></p>
+        </div>
+        <button id="backToCardsBtn" class="btn-back-menu" type="button">
+          ← Semua kartu
+        </button>
+      </div>
+
+      <div id="categoryTabs" class="category-tabs" role="tablist" aria-label="Kategori Adab"></div>
+      <div id="accordionGrid" class="accordion-grid"></div>
+    </section>
+
+    <footer class="hub-footer">
+      Sedikit kebaikan setiap hari membuat sekolah lebih menyenangkan. ✨
+    </footer>
+  </main>
+
+  <script src="./config/env-example.js"></script>
+  <script type="module" src="./js/kartu.js"></script>
+</body>
+</html>

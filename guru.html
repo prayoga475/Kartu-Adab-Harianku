@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Guru — Kartu Adab Harianku</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <section id="teacherAuthPanel" class="panel" style="max-width:420px;margin:60px auto;">
+      <h1 style="margin-top:0;">Portal Guru</h1>
+      <p class="subtitle" style="margin-bottom:16px;">Masukkan PIN demo untuk memantau perkembangan siswa.</p>
+      <form id="teacherPinForm">
+        <div class="form-group">
+          <label for="teacherPin">PIN Guru</label>
+          <input id="teacherPin" type="password" placeholder="Contoh: 1234" required />
+        </div>
+        <button type="submit" class="btn-primary">Masuk Dashboard</button>
+        <div id="pinError" class="error-text"></div>
+      </form>
+      <div class="portal-link-wrap">
+        <a href="index.html" class="portal-link">← Kembali ke Login Siswa</a>
+      </div>
+    </section>
+
+    <section id="teacherDashboard" style="display:none;">
+      <header class="topbar">
+        <div>
+          <h1 style="margin:0;">Dashboard Pemantauan Guru</h1>
+          <small style="color:#475569;">Pantau checklist harian dan beri catatan apresiasi</small>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="exportCsvBtn" class="btn-secondary" type="button">Ekspor CSV</button>
+          <button id="lockTeacherBtn" class="btn-secondary" type="button">Kunci Portal</button>
+        </div>
+      </header>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div>Siswa Terdaftar</div>
+          <div id="kpiStudents" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-box">
+          <div>Aktif Hari Ini</div>
+          <div id="kpiActive" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-box">
+          <div>Rata-rata Skor</div>
+          <div id="kpiAvg" class="kpi-value">0%</div>
+        </div>
+      </div>
+
+      <div class="panel" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+        <input id="searchStudent" type="text" placeholder="Cari nama siswa..." style="max-width:280px;" />
+        <input id="filterDate" type="date" style="max-width:200px;" />
+      </div>
+
+      <div class="panel" style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama Siswa</th>
+              <th>Kelas</th>
+              <th>Progres</th>
+              <th>Status</th>
+              <th>Catatan Guru</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="studentTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="detailModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card">
+      <h2 id="modalTitle" style="margin-top:0;">Detail Siswa</h2>
+      <ul id="modalChecklist" style="padding-left:20px;"></ul>
+      <div class="form-group">
+        <label for="teacherNoteInput">Catatan / Apresiasi Guru</label>
+        <textarea id="teacherNoteInput" rows="3" placeholder="Tulis catatan untuk anak..."></textarea>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button id="closeModalBtn" class="btn-secondary" type="button">Tutup</button>
+        <button id="saveNoteBtn" class="btn-primary" style="width:auto;" type="button">Simpan Catatan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config/env-example.js"></script>
+  <script type="module" src="js/guru.js"></script>
+</body>
+</html>

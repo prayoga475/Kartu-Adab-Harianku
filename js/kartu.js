@@ -1,0 +1,256 @@
+import {
+  getDailyLog,
+  getTeacherNote,
+  todayISO,
+  upsertDailyLog
+} from "./db.js";
+
+const SESSION_KEY = "kartu_adab_student_session";
+const rawSession = sessionStorage.getItem(SESSION_KEY);
+const student = rawSession
+  ? JSON.parse(rawSession)
+  : { id: "guest_demo", name: "Izzatun", class_name: "Umum" };
+
+const date = todayISO();
+
+const CARD_MODULES = [
+  {
+    key: "guru",
+    tabLabel: "Guru",
+    code: "KARTU 01",
+    title: "Adab kepada Guru",
+    subtitle: "Sentuh satu perilaku untuk melihat contoh nyata dan ilustrasinya.",
+    description: "Berbicara sopan dan menghormati guru saat belajar di sekolah.",
+    cta: "Buka kartu guru →",
+    theme: "theme-guru",
+    emoji: "👩‍🏫",
+    items: [
+      { id: "g1", num: "01", title: "Mengucapkan salam", illustration: "👋😊", example: "Ucapkan \"Assalamu'alaikum\" atau \"Selamat pagi, Bu/Pak\" saat bertemu guru." },
+      { id: "g2", num: "02", title: "Menggunakan bahasa yang baik", illustration: "💬✨", example: "Gunakan kata tolong, permisi, dan nada suara yang lembut saat berbicara." },
+      { id: "g3", num: "03", title: "Mengucapkan terima kasih", illustration: "🙏💛", example: "Ucapkan terima kasih setelah guru membantu atau mengoreksi tugasmu." },
+      { id: "g4", num: "04", title: "Meminta izin", illustration: "✋🏫", example: "Angkat tangan dan minta izin sebelum keluar kelas atau bertanya." },
+      { id: "g5", num: "05", title: "Meminta maaf", illustration: "🤍📖", example: "Sampaikan maaf dengan jujur jika terlambat atau salah mengerjakan tugas." }
+    ]
+  },
+  {
+    key: "teman",
+    tabLabel: "Teman Sebaya",
+    code: "KARTU 02",
+    title: "Adab kepada Teman Sebaya",
+    subtitle: "Sentuh satu perilaku untuk melihat contoh nyata dan ilustrasinya.",
+    description: "Berteman dengan ramah agar semua merasa nyaman dan dihargai.",
+    cta: "Buka kartu teman →",
+    theme: "theme-teman",
+    emoji: "🤝",
+    items: [
+      { id: "t1", num: "01", title: "Menghargai teman", illustration: "🤝😊", example: "Menghargai pendapat, pilihan, dan perbedaan teman di kelas." },
+      { id: "t2", num: "02", title: "Tidak berbicara kotor", illustration: "🗣️🌱", example: "Menjaga ucapan tetap sopan dan tidak memakai kata kasar." },
+      { id: "t3", num: "03", title: "Mendengarkan orang lain", illustration: "👂💛", example: "Menatap dan menyimak saat teman sedang bercerita." },
+      { id: "t4", num: "04", title: "Tidak mengejek atau mencemooh teman", illustration: "🤍✨", example: "Tidak memberi julukan buruk atau menertawakan kekurangan teman." },
+      { id: "t5", num: "05", title: "Tidak memotong pembicaraan", illustration: "✋💬", example: "Menunggu giliran sampai teman selesai bicara sebelum menanggapi." }
+    ]
+  },
+  {
+    key: "sekolah",
+    tabLabel: "Lingkungan Sekolah",
+    code: "KARTU 03",
+    title: "Adab di Lingkungan Sekolah",
+    subtitle: "Sentuh satu perilaku untuk melihat contoh nyata dan ilustrasinya.",
+    description: "Menjaga ketertiban, sikap, dan kebersihan sekolah bersama-sama.",
+    cta: "Buka kartu sekolah →",
+    theme: "theme-sekolah",
+    emoji: "🏫",
+    items: [
+      { id: "s1", num: "01", title: "Menunjukkan perilaku tertib", illustration: "🚶‍♂️📋", example: "Mengantre sesuai giliran dan mengikuti aturan saat kegiatan sekolah." },
+      { id: "s2", num: "02", title: "Menjaga sikap dalam pergaulan", illustration: "🤝✨", example: "Bersikap ramah dan saling menghormati dengan warga sekolah." },
+      { id: "s3", num: "03", title: "Menjaga kebersihan kelas", illustration: "🧹📚", example: "Membuang sampah pada tempatnya, merapikan meja/kursi, dan menghapus papan tulis." },
+      { id: "s4", num: "04", title: "Menjaga kebersihan halaman sekolah", illustration: "🌳🗑️", example: "Tidak membuang bungkus jajanan di taman serta merawat tanaman sekolah." }
+    ]
+  }
+];
+
+const ALL_ITEMS = CARD_MODULES.flatMap((m) => m.items);
+
+const greetingEl = document.getElementById("greeting");
+const dateLabelEl = document.getElementById("dateLabel");
+const teacherNoteBoxEl = document.getElementById("teacherNoteBox");
+
+const hubViewEl = document.getElementById("hubView");
+const cardsGridEl = document.getElementById("cardsGrid");
+
+const detailViewEl = document.getElementById("detailView");
+const detailTitleEl = document.getElementById("detailTitle");
+const detailSubtitleEl = document.getElementById("detailSubtitle");
+const detailProgressMetaEl = document.getElementById("detailProgressMeta");
+const categoryTabsEl = document.getElementById("categoryTabs");
+const accordionGridEl = document.getElementById("accordionGrid");
+
+let completedSet = new Set();
+let activeKey = null;
+let openAccordionIds = new Set();
+
+greetingEl.textContent = `Halo, ${student.name}! 👋`;
+dateLabelEl.textContent = `Kelas: ${student.class_name || "Umum"} • Tanggal: ${date}`;
+
+function renderCardsHub() {
+  cardsGridEl.innerHTML = "";
+
+  CARD_MODULES.forEach((mod) => {
+    const doneCount = mod.items.filter((item) => completedSet.has(item.id)).length;
+    const card = document.createElement("article");
+    card.className = "adab-card";
+    card.innerHTML = `
+      <div class="adab-card-media ${mod.theme}">
+        <span>${mod.emoji}</span>
+        <span class="card-progress-badge">${doneCount}/${mod.items.length} selesai</span>
+      </div>
+      <div class="adab-card-body">
+        <span class="card-kicker">${mod.code} • ${mod.items.length} PERILAKU</span>
+        <h3>${mod.title}</h3>
+        <p>${mod.description}</p>
+        <button type="button" class="btn-card-open">${mod.cta}</button>
+      </div>
+    `;
+    card.querySelector(".btn-card-open").addEventListener("click", () => openCategoryDetail(mod.key));
+    cardsGridEl.appendChild(card);
+  });
+}
+
+function renderCategoryTabs(activeMod) {
+  categoryTabsEl.innerHTML = "";
+
+  CARD_MODULES.forEach((mod) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.role = "tab";
+    btn.setAttribute("aria-selected", String(mod.key === activeMod.key));
+    btn.className = `tab-pill ${mod.key === activeMod.key ? "is-active" : ""}`;
+    btn.textContent = mod.tabLabel;
+    btn.addEventListener("click", () => openCategoryDetail(mod.key));
+    categoryTabsEl.appendChild(btn);
+  });
+}
+
+function updateDetailProgress(mod) {
+  const doneCount = mod.items.filter((item) => completedSet.has(item.id)).length;
+  detailProgressMetaEl.textContent = `Progres ${mod.tabLabel}: ${doneCount}/${mod.items.length} perilaku dipraktikkan hari ini`;
+}
+
+function renderAccordion(mod) {
+  updateDetailProgress(mod);
+  accordionGridEl.innerHTML = "";
+
+  mod.items.forEach((item) => {
+    const isChecked = completedSet.has(item.id);
+    const isOpen = openAccordionIds.has(item.id);
+
+    const card = document.createElement("article");
+    card.className = `accordion-card ${isChecked ? "is-done" : ""} ${isOpen ? "is-open" : ""}`;
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "accordion-trigger";
+    trigger.setAttribute("aria-expanded", String(isOpen));
+    trigger.innerHTML = `
+      <span class="accordion-left">
+        <span class="accordion-num">${item.num}</span>
+        <span class="accordion-title">${item.title}</span>
+      </span>
+      <span class="accordion-chevron" aria-hidden="true">⌄</span>
+    `;
+
+    trigger.addEventListener("click", () => {
+      if (openAccordionIds.has(item.id)) openAccordionIds.delete(item.id);
+      else openAccordionIds.add(item.id);
+      renderAccordion(mod);
+    });
+
+    const body = document.createElement("div");
+    body.className = "accordion-body";
+
+    const illustration = document.createElement("div");
+    illustration.className = "accordion-illustration";
+    illustration.textContent = item.illustration;
+
+    const example = document.createElement("p");
+    example.className = "accordion-example";
+    example.textContent = item.example;
+
+    const checkLabel = document.createElement("label");
+    checkLabel.className = "practice-check";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = isChecked;
+    checkbox.addEventListener("change", async () => {
+      if (checkbox.checked) completedSet.add(item.id);
+      else completedSet.delete(item.id);
+
+      card.classList.toggle("is-done", checkbox.checked);
+      updateDetailProgress(mod);
+      renderCardsHub();
+
+      await upsertDailyLog(student.id, date, [...completedSet], ALL_ITEMS.length);
+    });
+
+    const checkText = document.createElement("span");
+    checkText.textContent = "Sudah kupraktikkan hari ini";
+
+    checkLabel.append(checkbox, checkText);
+    body.append(illustration, example, checkLabel);
+    card.append(trigger, body);
+    accordionGridEl.appendChild(card);
+  });
+}
+
+function openCategoryDetail(key) {
+  const mod = CARD_MODULES.find((m) => m.key === key) || CARD_MODULES[0];
+  activeKey = mod.key;
+
+  hubViewEl.hidden = true;
+  detailViewEl.hidden = false;
+
+  detailTitleEl.textContent = mod.title;
+  detailSubtitleEl.textContent = mod.subtitle;
+
+  renderCategoryTabs(mod);
+  renderAccordion(mod);
+}
+
+function showCardsHub() {
+  activeKey = null;
+  detailViewEl.hidden = true;
+  hubViewEl.hidden = false;
+  renderCardsHub();
+}
+
+document.getElementById("backToCardsBtn").addEventListener("click", showCardsHub);
+
+function exitToMenu() {
+  sessionStorage.removeItem(SESSION_KEY);
+  window.location.href = "./index.html";
+}
+
+document.getElementById("logoutBtn").addEventListener("click", exitToMenu);
+document.getElementById("brandHomeLink").addEventListener("click", (e) => {
+  e.preventDefault();
+  exitToMenu();
+});
+
+async function init() {
+  const [log, note] = await Promise.all([
+    getDailyLog(student.id, date),
+    getTeacherNote(student.id, date)
+  ]);
+
+  completedSet = new Set(log.completed_ids || []);
+
+  if (note) {
+    teacherNoteBoxEl.textContent = `Catatan Guru: "${note}"`;
+    teacherNoteBoxEl.hidden = false;
+  }
+
+  renderCardsHub();
+}
+
+init();
