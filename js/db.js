@@ -1,4 +1,8 @@
-const STORAGE_KEY = "kartu_adab_db_v1";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const appConfig = window.APP_CONFIG || {};
+const cleanUrl = String(appConfig.SUPABASE_URL || "").replace(/\/rest\/v1\/?$/, "").replace(/\/+$/, "");
+const supabase = createClient(cleanUrl, appConfig.SUPABASE_ANON_KEY || "");
 
 export const DEFAULT_ADAB_ITEMS = [
   // KARTU 01: Adab kepada Guru (5 perilaku)
@@ -30,61 +34,68 @@ export function normalizeName(name) {
   return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-function readLocalDB() {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (raw) {
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed.adabItems) || parsed.adabItems.length !== DEFAULT_ADAB_ITEMS.length) {
-      parsed.adabItems = DEFAULT_ADAB_ITEMS;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-    }
-    return parsed;
-  }
-
-  const initial = {
-    students: [],
-    adabItems: DEFAULT_ADAB_ITEMS,
-    dailyLogs: {},
-    teacherNotes: {}
-  };
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
-  return initial;
-}
-
-function writeLocalDB(db) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-}
-
 export async function getOrCreateStudent(name, className = "") {
   const cleanName = String(name || "").trim().replace(/\s+/g, " ");
   const normalized = normalizeName(cleanName);
-  const db = readLocalDB();
+  const cleanClass = String(className || "").trim();
 
-  let student = db.students.find(
-    (s) => s.normalized_name === normalized && (!className || s.class_name === className)
-  );
+  const { data: existing, error: findErr } = await supabase
+    .from("students")
+    .select("*")
+    .eq("normalized_name", normalized)
+    .maybeSingle();
 
-  if (!student) {
-    student = {
-      id: "stu_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
-      name: cleanName,
-      normalized_name: normalized,
-      class_name: className.trim() || "Umum",
-      created_at: new Date().toISOString()
-    };
-    db.students.push(student);
-    writeLocalDB(db);
+  if (findErr) throw findErr;
+
+  if (existing) {
+    const patch = { last_login_at: new Date().toISOString() };
+    if (cleanClass) patch.class_name = cleanClass;
+
+    const { data: updated, error: updErr } = await supabase
+      .from("students")
+      .update(patch)
+      .eq("id", existing.id)
+      .select()
+      .single();
+
+    if (updErr) throw updErr;
+    return updated;
   }
-  return student;
+
+  const newStudent = {
+    id: "stu_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+    name: cleanName,
+    normalized_name: normalized,
+    class_name: cleanClass || "Umum",
+    created_at: new Date().toISOString(),
+    last_login_at: new Date().toISOString()
+  };
+
+  const { data: inserted, error: insErr } = await supabase
+    .from("students")
+    .insert(newStudent)
+    .select()
+    .single();
+
+  if (insErr) throw insErr;
+  return inserted;
 }
 
 export async function getAdabItems() {
-  return readLocalDB().adabItems;
+  return DEFAULT_ADAB_ITEMS;
 }
 
 export async function getDailyLog(studentId, date = todayISO()) {
-  const db = readLocalDB();
-  return db.dailyLogs[`${studentId}__${date}`] || {
+  const { data, error } = await supabase
+    .from("daily_logs")
+    .select("*")
+    .eq("student_id", studentId)
+    .eq("log_date", date)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data || {
     student_id: studentId,
     log_date: date,
     completed_ids: [],
@@ -94,9 +105,9 @@ export async function getDailyLog(studentId, date = todayISO()) {
 }
 
 export async function upsertDailyLog(studentId, date, completedIds, totalItems = DEFAULT_ADAB_ITEMS.length) {
-  const db = readLocalDB();
-  const uniqueIds = [...new Set(completedIds)];
+  const uniqueIds = [...new Set(completedIds || [])];
   const score = totalItems ? Math.round((uniqueIds.length / totalItems) * 100) : 0;
+
   const record = {
     student_id: studentId,
     log_date: date,
@@ -104,36 +115,72 @@ export async function upsertDailyLog(studentId, date, completedIds, totalItems =
     score,
     updated_at: new Date().toISOString()
   };
-  db.dailyLogs[`${studentId}__${date}`] = record;
-  writeLocalDB(db);
-  return record;
+
+  const { data, error } = await supabase
+    .from("daily_logs")
+    .upsert(record, { onConflict: "student_id,log_date" })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
 }
 
 export async function getTeacherNote(studentId, date = todayISO()) {
-  return readLocalDB().teacherNotes[`${studentId}__${date}`] || "";
+  const { data, error } = await supabase
+    .from("teacher_notes")
+    .select("note")
+    .eq("student_id", studentId)
+    .eq("note_date", date)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data?.note || "";
 }
 
 export async function saveTeacherNote(studentId, date, note) {
-  const db = readLocalDB();
-  db.teacherNotes[`${studentId}__${date}`] = note.trim();
-  writeLocalDB(db);
+  const payload = {
+    student_id: studentId,
+    note_date: date,
+    note: String(note || "").trim(),
+    updated_at: new Date().toISOString()
+  };
+
+  const { error } = await supabase
+    .from("teacher_notes")
+    .upsert(payload, { onConflict: "student_id,note_date" });
+
+  if (error) throw error;
 }
 
 export async function getTeacherOverview(date = todayISO()) {
-  const db = readLocalDB();
-  const totalItems = db.adabItems.length || DEFAULT_ADAB_ITEMS.length;
-  return db.students.map((student) => {
-    const log = db.dailyLogs[`${student.id}__${date}`] || { completed_ids: [], score: 0 };
+  const totalItems = DEFAULT_ADAB_ITEMS.length;
+
+  const [{ data: students, error: stuErr }, { data: logs, error: logErr }, { data: notes, error: noteErr }] =
+    await Promise.all([
+      supabase.from("students").select("*").order("last_login_at", { ascending: false }),
+      supabase.from("daily_logs").select("*").eq("log_date", date),
+      supabase.from("teacher_notes").select("*").eq("note_date", date)
+    ]);
+
+  if (stuErr) throw stuErr;
+  if (logErr) throw logErr;
+  if (noteErr) throw noteErr;
+
+  const logMap = new Map((logs || []).map((row) => [row.student_id, row]));
+  const noteMap = new Map((notes || []).map((row) => [row.student_id, row.note]));
+
+  return (students || []).map((student) => {
+    const log = logMap.get(student.id) || { completed_ids: [], score: 0 };
     const uniqueIds = [...new Set(log.completed_ids || [])];
     const score = totalItems ? Math.round((uniqueIds.length / totalItems) * 100) : 0;
-    const note = db.teacherNotes[`${student.id}__${date}`] || "";
     return {
       student,
       completedIds: uniqueIds,
       completedCount: uniqueIds.length,
       totalItems,
       score,
-      note
+      note: noteMap.get(student.id) || ""
     };
   });
 }

@@ -7,10 +7,12 @@ import {
 
 const SESSION_KEY = "kartu_adab_student_session";
 const rawSession = sessionStorage.getItem(SESSION_KEY);
-const student = rawSession
-  ? JSON.parse(rawSession)
-  : { id: "guest_demo", name: "Izzatun", class_name: "Umum" };
 
+if (!rawSession) {
+  window.location.replace("./index.html");
+}
+
+const student = rawSession ? JSON.parse(rawSession) : null;
 const date = todayISO();
 
 const CARD_MODULES = [
@@ -88,9 +90,12 @@ const accordionGridEl = document.getElementById("accordionGrid");
 let completedSet = new Set();
 let activeKey = null;
 let openAccordionIds = new Set();
+let isSaving = false;
 
-greetingEl.textContent = `Halo, ${student.name}! 👋`;
-dateLabelEl.textContent = `Kelas: ${student.class_name || "Umum"} • Tanggal: ${date}`;
+if (student) {
+  greetingEl.textContent = `Halo, ${student.name}! 👋`;
+  dateLabelEl.textContent = `Kelas: ${student.class_name || "Umum"} • Tanggal: ${date}`;
+}
 
 function renderCardsHub() {
   cardsGridEl.innerHTML = "";
@@ -133,7 +138,9 @@ function renderCategoryTabs(activeMod) {
 
 function updateDetailProgress(mod) {
   const doneCount = mod.items.filter((item) => completedSet.has(item.id)).length;
-  detailProgressMetaEl.textContent = `Progres ${mod.tabLabel}: ${doneCount}/${mod.items.length} perilaku dipraktikkan hari ini`;
+  const totalPct = Math.round((completedSet.size / ALL_ITEMS.length) * 100);
+  detailProgressMetaEl.textContent =
+    `Progres ${mod.tabLabel}: ${doneCount}/${mod.items.length} hari ini (Total: ${totalPct}%)`;
 }
 
 function renderAccordion(mod) {
@@ -183,6 +190,9 @@ function renderAccordion(mod) {
     checkbox.type = "checkbox";
     checkbox.checked = isChecked;
     checkbox.addEventListener("change", async () => {
+      if (!student || isSaving) return;
+
+      const prevChecked = !checkbox.checked;
       if (checkbox.checked) completedSet.add(item.id);
       else completedSet.delete(item.id);
 
@@ -190,7 +200,23 @@ function renderAccordion(mod) {
       updateDetailProgress(mod);
       renderCardsHub();
 
-      await upsertDailyLog(student.id, date, [...completedSet], ALL_ITEMS.length);
+      isSaving = true;
+      checkbox.disabled = true;
+      try {
+        await upsertDailyLog(student.id, date, [...completedSet], ALL_ITEMS.length);
+      } catch (err) {
+        console.error("Gagal menyimpan progres:", err);
+        if (prevChecked) completedSet.add(item.id);
+        else completedSet.delete(item.id);
+        checkbox.checked = prevChecked;
+        card.classList.toggle("is-done", prevChecked);
+        updateDetailProgress(mod);
+        renderCardsHub();
+        alert("Gagal menyimpan ke database. Periksa koneksi internet lalu coba lagi.");
+      } finally {
+        checkbox.disabled = false;
+        isSaving = false;
+      }
     });
 
     const checkText = document.createElement("span");
@@ -238,19 +264,26 @@ document.getElementById("brandHomeLink").addEventListener("click", (e) => {
 });
 
 async function init() {
-  const [log, note] = await Promise.all([
-    getDailyLog(student.id, date),
-    getTeacherNote(student.id, date)
-  ]);
+  if (!student) return;
 
-  completedSet = new Set(log.completed_ids || []);
+  try {
+    const [log, note] = await Promise.all([
+      getDailyLog(student.id, date),
+      getTeacherNote(student.id, date)
+    ]);
 
-  if (note) {
-    teacherNoteBoxEl.textContent = `Catatan Guru: "${note}"`;
-    teacherNoteBoxEl.hidden = false;
+    completedSet = new Set(log.completed_ids || []);
+
+    if (note) {
+      teacherNoteBoxEl.textContent = `Catatan Guru: "${note}"`;
+      teacherNoteBoxEl.hidden = false;
+    }
+  } catch (err) {
+    console.error("Gagal memuat histori:", err);
   }
 
   renderCardsHub();
+  if (activeKey) openCategoryDetail(activeKey);
 }
 
 init();
