@@ -12,7 +12,18 @@ if (!rawSession) {
   window.location.replace("./index.html");
 }
 
+function normalizeStudentClass(className) {
+  const raw = String(className || "").trim();
+  if (!raw || raw.toLowerCase() === "umum") return "4";
+  return raw;
+}
+
 const student = rawSession ? JSON.parse(rawSession) : null;
+if (student) {
+  student.class_name = normalizeStudentClass(student.class_name);
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify(student));
+}
+
 const date = todayISO();
 
 const CARD_MODULES = [
@@ -104,7 +115,7 @@ let isSaving = false;
 
 if (student) {
   greetingEl.textContent = `Halo, ${student.name}! 👋`;
-  dateLabelEl.textContent = `Kelas: ${student.class_name || "Umum"} • Tanggal: ${date}`;
+  dateLabelEl.textContent = `Kelas: ${student.class_name} • Tanggal: ${date}`;
 }
 
 function renderCardsHub() {
