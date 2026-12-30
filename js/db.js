@@ -179,6 +179,33 @@ export async function saveTeacherNote(studentId, date, note) {
   if (error) throw error;
 }
 
+export async function resetTeacherData({ includeStudents = false, beforeDate = null } = {}) {
+  let notesQuery = supabase.from("teacher_notes").delete();
+  let logsQuery = supabase.from("daily_logs").delete();
+
+  if (beforeDate) {
+    notesQuery = notesQuery.lte("note_date", beforeDate);
+    logsQuery = logsQuery.lte("log_date", beforeDate);
+  } else {
+    notesQuery = notesQuery.not("student_id", "is", null);
+    logsQuery = logsQuery.not("student_id", "is", null);
+  }
+
+  const { error: notesErr } = await notesQuery;
+  if (notesErr) throw notesErr;
+
+  const { error: logsErr } = await logsQuery;
+  if (logsErr) throw logsErr;
+
+  if (includeStudents && !beforeDate) {
+    const { error: stuErr } = await supabase
+      .from("students")
+      .delete()
+      .not("id", "is", null);
+    if (stuErr) throw stuErr;
+  }
+}
+
 export async function getTeacherOverview(date = todayISO()) {
   const totalItems = DEFAULT_ADAB_ITEMS.length;
 

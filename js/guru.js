@@ -1,6 +1,7 @@
 import {
   getAdabItems,
   getTeacherOverview,
+  resetTeacherData,
   saveTeacherNote,
   todayISO
 } from "./db.js";
@@ -21,9 +22,18 @@ const modalTitle = document.getElementById("modalTitle");
 const modalChecklist = document.getElementById("modalChecklist");
 const teacherNoteInput = document.getElementById("teacherNoteInput");
 
+const resetModal = document.getElementById("resetModal");
+const openResetModalBtn = document.getElementById("openResetModalBtn");
+const cancelResetBtn = document.getElementById("cancelResetBtn");
+const confirmResetBtn = document.getElementById("confirmResetBtn");
+const resetModeSelect = document.getElementById("resetModeSelect");
+const resetConfirmInput = document.getElementById("resetConfirmInput");
+const resetError = document.getElementById("resetError");
+
 let currentRows = [];
 let activeRow = null;
 let allAdabItems = [];
+let isResetting = false;
 
 filterDateInput.value = todayISO();
 
@@ -119,6 +129,58 @@ document.getElementById("saveNoteBtn").addEventListener("click", async () => {
   await saveTeacherNote(activeRow.student.id, date, teacherNoteInput.value);
   modal.classList.remove("open");
   loadOverview();
+});
+
+function closeResetModal() {
+  resetModal.classList.remove("open");
+  resetConfirmInput.value = "";
+  resetError.textContent = "";
+}
+
+openResetModalBtn.addEventListener("click", () => {
+  resetConfirmInput.value = "";
+  resetError.textContent = "";
+  resetModeSelect.value = "logs_and_notes";
+  resetModal.classList.add("open");
+  resetConfirmInput.focus();
+});
+
+cancelResetBtn.addEventListener("click", closeResetModal);
+
+confirmResetBtn.addEventListener("click", async () => {
+  if (isResetting) return;
+
+  if (resetConfirmInput.value.trim().toUpperCase() !== "RESET") {
+    resetError.textContent = "Ketik RESET untuk mengonfirmasi penghapusan data.";
+    return;
+  }
+
+  const includeStudents = resetModeSelect.value === "all";
+  isResetting = true;
+  confirmResetBtn.disabled = true;
+  cancelResetBtn.disabled = true;
+  confirmResetBtn.textContent = "Menghapus...";
+  resetError.textContent = "";
+
+  try {
+    await resetTeacherData({ includeStudents });
+    closeResetModal();
+    await loadOverview();
+    alert(
+      includeStudents
+        ? "Semua data siswa, progres, dan catatan guru berhasil direset."
+        : "Progres checklist dan catatan guru berhasil direset. Daftar siswa tetap tersimpan."
+    );
+  } catch (err) {
+    console.error("Gagal mereset data:", err);
+    resetError.textContent =
+      "Gagal mereset data. Periksa izin DELETE/RLS di Supabase lalu coba lagi.";
+  } finally {
+    isResetting = false;
+    confirmResetBtn.disabled = false;
+    cancelResetBtn.disabled = false;
+    confirmResetBtn.textContent = "Hapus Data Sekarang";
+  }
 });
 
 document.getElementById("exportCsvBtn").addEventListener("click", () => {
