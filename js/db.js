@@ -52,10 +52,10 @@ export function normalizeName(name) {
   return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-export async function getOrCreateStudent(name, className = "Umum") {
+export async function getOrCreateStudent(name, className = "4") {
   const cleanName = String(name || "").trim().replace(/\s+/g, " ");
   const normalized = normalizeName(cleanName);
-  const cleanClass = String(className || "Umum").trim() || "Umum";
+  const cleanClass = String(className || "4").trim() || "4";
 
   const { data: existing, error: findErr } = await supabase
     .from("students")

@@ -75,7 +75,7 @@ const CARD_MODULES = [
       { id: "s1", num: "01", title: "Menunjukkan perilaku tertib", image: "./tertib.jpeg", illustration: "🚶‍♂️📋", example: "Mengantre sesuai giliran dan mengikuti aturan saat kegiatan sekolah." },
       { id: "s2", num: "02", title: "Menjaga sikap dalam pergaulan", image: "./ramah.jpeg", illustration: "🤝✨", example: "Bersikap ramah dan saling menghormati dengan warga sekolah." },
       { id: "s3", num: "03", title: "Menjaga kebersihan kelas", image: "./kelas.jpeg", illustration: "🧹📚", example: "Membuang sampah pada tempatnya, merapikan meja/kursi, dan menghapus papan tulis." },
-      { id: "s4", num: "04", title: "Menjaga kebersihan halaman sekolah", image: "./kebersihan-halaman.jpeg", illustration: "🌳🗑️", example: "Tidak membuang bungkus jajanan di taman serta merawat tanaman sekolah." },
+      { id: "s4", num: "04", title: "Menjaga kebersihan halaman sekolah", image: "./tanaman.jpeg", illustration: "🌳🗑️", example: "Tidak membuang bungkus jajanan di taman serta merawat tanaman sekolah." },
       { id: "s5", num: "05", title: "Membuang Sampah Pada Tempatnya", image: "./sampah.jpeg", illustration: "🌳🗑️", example: "Membuang Sampah Pada Tempatnya." }
     ]
   }
