@@ -52,10 +52,16 @@ export function normalizeName(name) {
   return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
 }
 
+function normalizeClassName(className) {
+  const raw = String(className || "").trim();
+  if (!raw || raw.toLowerCase() === "umum") return "4";
+  return raw;
+}
+
 export async function getOrCreateStudent(name, className = "4") {
   const cleanName = String(name || "").trim().replace(/\s+/g, " ");
   const normalized = normalizeName(cleanName);
-  const cleanClass = String(className || "4").trim() || "4";
+  const cleanClass = normalizeClassName(className);
 
   const { data: existing, error: findErr } = await supabase
     .from("students")
@@ -68,7 +74,7 @@ export async function getOrCreateStudent(name, className = "4") {
   if (existing) {
     const patch = {
       last_login_at: new Date().toISOString(),
-      class_name: existing.class_name || cleanClass
+      class_name: cleanClass
     };
 
     const { data: updated, error: updErr } = await supabase
