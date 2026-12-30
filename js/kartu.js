@@ -25,13 +25,16 @@ const CARD_MODULES = [
     description: "Berbicara sopan dan menghormati guru saat belajar di sekolah.",
     cta: "Buka kartu guru →",
     theme: "theme-guru",
+    image: "./bg-guru.png",
+    imageAlt: "Ilustrasi guru mengajar di kelas",
+    objectPosition: "center 15%",
     emoji: "👩‍🏫",
     items: [
-      { id: "g1", num: "01", title: "Mengucapkan salam", illustration: "👋😊", example: "Ucapkan \"Assalamu'alaikum\" atau \"Selamat pagi, Bu/Pak\" saat bertemu guru." },
-      { id: "g2", num: "02", title: "Menggunakan bahasa yang baik", illustration: "💬✨", example: "Gunakan kata tolong, permisi, dan nada suara yang lembut saat berbicara." },
-      { id: "g3", num: "03", title: "Mengucapkan terima kasih", illustration: "🙏💛", example: "Ucapkan terima kasih setelah guru membantu atau mengoreksi tugasmu." },
-      { id: "g4", num: "04", title: "Meminta izin", illustration: "✋🏫", example: "Angkat tangan dan minta izin sebelum keluar kelas atau bertanya." },
-      { id: "g5", num: "05", title: "Meminta maaf", illustration: "🤍📖", example: "Sampaikan maaf dengan jujur jika terlambat atau salah mengerjakan tugas." }
+      { id: "g1", num: "01", title: "Mengucapkan salam", image: "./salam.jpeg", illustration: "👋😊", example: "Ucapkan \"Assalamu'alaikum\" atau \"Selamat pagi, Bu/Pak\" saat bertemu guru." },
+      { id: "g2", num: "02", title: "Menggunakan bahasa yang baik", image: "./berbicara-baik-guru.jpeg", illustration: "💬✨", example: "Gunakan kata tolong, permisi, dan nada suara yang lembut saat berbicara." },
+      { id: "g3", num: "03", title: "Mengucapkan terima kasih", image: "./terimakasih-guru.jpeg", illustration: "🙏💛", example: "Ucapkan terima kasih setelah guru membantu atau mengoreksi tugasmu." },
+      { id: "g4", num: "04", title: "Meminta izin", image: "./meninta-izin-dikelas.jpeg", illustration: "✋🏫", example: "Angkat tangan dan minta izin sebelum keluar kelas atau bertanya." },
+      { id: "g5", num: "05", title: "Meminta maaf", image: "./maaf-guru.jpeg", illustration: "🤍📖", example: "Sampaikan maaf dengan jujur jika terlambat atau salah mengerjakan tugas." }
     ]
   },
   {
@@ -43,13 +46,16 @@ const CARD_MODULES = [
     description: "Berteman dengan ramah agar semua merasa nyaman dan dihargai.",
     cta: "Buka kartu teman →",
     theme: "theme-teman",
+    image: "./siswa.jpeg",
+    imageAlt: "Ilustrasi siswa berjabat tangan dan rukun",
+    objectPosition: "center 25%",
     emoji: "🤝",
     items: [
-      { id: "t1", num: "01", title: "Menghargai teman", illustration: "🤝😊", example: "Menghargai pendapat, pilihan, dan perbedaan teman di kelas." },
-      { id: "t2", num: "02", title: "Tidak berbicara kotor", illustration: "🗣️🌱", example: "Menjaga ucapan tetap sopan dan tidak memakai kata kasar." },
-      { id: "t3", num: "03", title: "Mendengarkan orang lain", illustration: "👂💛", example: "Menatap dan menyimak saat teman sedang bercerita." },
-      { id: "t4", num: "04", title: "Tidak mengejek atau mencemooh teman", illustration: "🤍✨", example: "Tidak memberi julukan buruk atau menertawakan kekurangan teman." },
-      { id: "t5", num: "05", title: "Tidak memotong pembicaraan", illustration: "✋💬", example: "Menunggu giliran sampai teman selesai bicara sebelum menanggapi." }
+      { id: "t1", num: "01", title: "Menghargai teman", image: "./menghargai.jpeg", illustration: "🤝😊", example: "Menghargai pendapat, pilihan, dan perbedaan teman di kelas." },
+      { id: "t2", num: "02", title: "Tidak berbicara kotor", image: "./berbicara-kotor.jpeg", illustration: "🗣️🌱", example: "Menjaga ucapan tetap sopan dan tidak memakai kata kasar." },
+      { id: "t3", num: "03", title: "Mendengarkan orang lain", image: "./mendengarkan.jpeg", illustration: "👂💛", example: "Menatap dan menyimak saat teman sedang bercerita." },
+      { id: "t4", num: "04", title: "Tidak mengejek atau mencemooh teman", image: "./ejek.jpeg", illustration: "🤍✨", example: "Tidak memberi julukan buruk atau menertawakan kekurangan teman." },
+      { id: "t5", num: "05", title: "Tidak memotong pembicaraan", image: "./potong.jpeg", illustration: "✋💬", example: "Menunggu giliran sampai teman selesai bicara sebelum menanggapi." }
     ]
   },
   {
@@ -61,12 +67,16 @@ const CARD_MODULES = [
     description: "Menjaga ketertiban, sikap, dan kebersihan sekolah bersama-sama.",
     cta: "Buka kartu sekolah →",
     theme: "theme-sekolah",
+    image: "./sekolah.jpg",
+    imageAlt: "Ilustrasi lingkungan dan kebersihan sekolah",
+    objectPosition: "center 85%",
     emoji: "🏫",
     items: [
-      { id: "s1", num: "01", title: "Menunjukkan perilaku tertib", illustration: "🚶‍♂️📋", example: "Mengantre sesuai giliran dan mengikuti aturan saat kegiatan sekolah." },
-      { id: "s2", num: "02", title: "Menjaga sikap dalam pergaulan", illustration: "🤝✨", example: "Bersikap ramah dan saling menghormati dengan warga sekolah." },
-      { id: "s3", num: "03", title: "Menjaga kebersihan kelas", illustration: "🧹📚", example: "Membuang sampah pada tempatnya, merapikan meja/kursi, dan menghapus papan tulis." },
-      { id: "s4", num: "04", title: "Menjaga kebersihan halaman sekolah", illustration: "🌳🗑️", example: "Tidak membuang bungkus jajanan di taman serta merawat tanaman sekolah." }
+      { id: "s1", num: "01", title: "Menunjukkan perilaku tertib", image: "./tertib.jpeg", illustration: "🚶‍♂️📋", example: "Mengantre sesuai giliran dan mengikuti aturan saat kegiatan sekolah." },
+      { id: "s2", num: "02", title: "Menjaga sikap dalam pergaulan", image: "./ramah.jpeg", illustration: "🤝✨", example: "Bersikap ramah dan saling menghormati dengan warga sekolah." },
+      { id: "s3", num: "03", title: "Menjaga kebersihan kelas", image: "./kelas.jpeg", illustration: "🧹📚", example: "Membuang sampah pada tempatnya, merapikan meja/kursi, dan menghapus papan tulis." },
+      { id: "s4", num: "04", title: "Menjaga kebersihan halaman sekolah", image: "./kebersihan-halaman.jpeg", illustration: "🌳🗑️", example: "Tidak membuang bungkus jajanan di taman serta merawat tanaman sekolah." },
+      { id: "s5", num: "05", title: "Membuang Sampah Pada Tempatnya", image: "./sampah.jpeg", illustration: "🌳🗑️", example: "Membuang Sampah Pada Tempatnya." }
     ]
   }
 ];
@@ -106,7 +116,13 @@ function renderCardsHub() {
     card.className = "adab-card";
     card.innerHTML = `
       <div class="adab-card-media ${mod.theme}">
-        <span>${mod.emoji}</span>
+        <img
+          src="${mod.image}"
+          alt="${mod.imageAlt}"
+          loading="lazy"
+          class="adab-card-img"
+          style="--img-pos: ${mod.objectPosition || "center"};"
+        />
         <span class="card-progress-badge">${doneCount}/${mod.items.length} selesai</span>
       </div>
       <div class="adab-card-body">
@@ -116,6 +132,15 @@ function renderCardsHub() {
         <button type="button" class="btn-card-open">${mod.cta}</button>
       </div>
     `;
+
+    const imgEl = card.querySelector(".adab-card-img");
+    imgEl.addEventListener("error", () => {
+      const fallback = document.createElement("span");
+      fallback.className = "adab-card-emoji-fallback";
+      fallback.textContent = mod.emoji || "✨";
+      imgEl.replaceWith(fallback);
+    }, { once: true });
+
     card.querySelector(".btn-card-open").addEventListener("click", () => openCategoryDetail(mod.key));
     cardsGridEl.appendChild(card);
   });
@@ -177,7 +202,20 @@ function renderAccordion(mod) {
 
     const illustration = document.createElement("div");
     illustration.className = "accordion-illustration";
-    illustration.textContent = item.illustration;
+    const imgSrc = item.image || item.img;
+    if (imgSrc) {
+      const img = document.createElement("img");
+      img.src = imgSrc;
+      img.alt = `Ilustrasi ${item.title}`;
+      img.loading = "lazy";
+      img.className = "accordion-img";
+      img.addEventListener("error", () => {
+        illustration.textContent = item.illustration || "✨";
+      }, { once: true });
+      illustration.appendChild(img);
+    } else {
+      illustration.textContent = item.illustration || "✨";
+    }
 
     const example = document.createElement("p");
     example.className = "accordion-example";

@@ -1,3 +1,5 @@
 ﻿config/env.js
 .DS_Store
 Thumbs.db
+.vercel
+.env*

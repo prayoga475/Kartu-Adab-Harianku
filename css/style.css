@@ -21,7 +21,7 @@
 
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100dvh;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--navy);
   background: linear-gradient(135deg, #fff3c4 0%, #fdfaf0 48%, #e4f7ec 100%);
@@ -30,22 +30,58 @@ body {
 .login-page {
   display: grid;
   place-items: center;
-  padding: 24px;
+  padding: 20px;
 }
 
 .login-card {
+  position: relative;
+  overflow: hidden;
   width: 100%;
-  max-width: 440px;
+  max-width: 410px;
+  min-height: min(760px, calc(100dvh - 40px));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 12px;
   background: var(--card-bg);
   border: 2.5px solid var(--navy);
   border-radius: 28px;
-  padding: 36px 32px 28px;
+  padding: 22px 20px 18px;
   box-shadow: 10px 10px 0 var(--offset-shadow);
   text-align: center;
 }
 
+.login-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.56) 0%,
+      rgba(255, 255, 255, 0.14) 48%,
+      rgba(255, 255, 255, 0.34) 100%
+    ),
+    url("../bg-index.jpeg") center / cover no-repeat;
+  opacity: 0.84;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.login-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.login-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
 .badge {
-  display: inline-flex;
+  display:inline-flex;
   align-items: center;
   gap: 6px;
   background: var(--badge-bg);
@@ -57,35 +93,69 @@ body {
 }
 
 .school-icon {
-  font-size: 3rem;
-  margin: 18px 0 10px;
-  line-height: 1;
+  width: 88px;
+  height: 88px;
+  margin: 0 auto;
+  padding: 4px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid var(--navy);
+  box-shadow: 0 6px 14px rgba(15, 41, 82, 0.14);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.school-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+  display: block;
 }
 
 .login-card h1 {
   margin: 0;
-  font-size: 2.15rem;
-  line-height: 1.12;
+  font-size: 1.75rem;
+  line-height: 1.1;
   font-weight: 900;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(3px);
+  border-radius: 14px;
+  padding: 5px 12px;
 }
 
 .subtitle {
-  margin: 12px 0 24px;
-  color: #334155;
-  font-size: 0.98rem;
-  line-height: 1.45;
+  margin: 0;
+  color: #1e293b;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.35;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(3px);
+  border-radius: 12px;
+  padding: 6px 10px;
+}
+
+.login-form {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(4px);
+  border: 1.5px solid rgba(15, 41, 82, 0.16);
+  border-radius: 18px;
+  padding: 12px;
 }
 
 .form-group {
   text-align: left;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .form-group label {
   display: block;
   font-weight: 700;
-  font-size: 0.92rem;
-  margin-bottom: 6px;
+  font-size: 0.88rem;
+  margin-bottom: 4px;
 }
 
 input[type="text"],
@@ -94,10 +164,10 @@ input[type="date"],
 select,
 textarea {
   width: 100%;
-  padding: 13px 14px;
+  padding: 11px 13px;
   border: 1.5px solid var(--border-input);
   border-radius: 12px;
-  font-size: 1rem;
+  font-size: 0.96rem;
   color: var(--navy);
   background: #fff;
 }
@@ -111,13 +181,13 @@ textarea:focus {
 
 .btn-primary {
   width: 100%;
-  margin-top: 6px;
-  padding: 14px 18px;
+  margin-top: 2px;
+  padding: 12px 16px;
   border: 0;
   border-radius: 12px;
   background: var(--blue-btn);
   color: #fff;
-  font-size: 1rem;
+  font-size: 0.98rem;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
@@ -140,30 +210,38 @@ textarea:focus {
   cursor: pointer;
 }
 
+.login-bottom {
+  margin-top: auto;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(4px);
+  border-radius: 16px;
+  padding: 8px 12px 10px;
+}
+
 .helper-text {
-  margin-top: 14px;
-  font-size: 0.85rem;
+  margin: 0;
+  font-size: 0.82rem;
   color: var(--text-muted);
 }
 
 .error-text {
-  margin-top: 10px;
+  margin-top: 6px;
   color: #b91c1c;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
-  min-height: 1.2em;
+  min-height: 1.1em;
 }
 
 .portal-link-wrap {
-  margin-top: 18px;
-  padding-top: 14px;
+  margin-top: 200px;
+  padding-top: 8px;
   border-top: 1px solid #e2e8f0;
 }
 
 .portal-link {
   color: var(--blue-btn);
-  font-weight: 700;
-  font-size: 0.9rem;
+  font-weight: 900;
+  font-size: 0.88rem;
   text-decoration: none;
 }
 
@@ -299,6 +377,15 @@ td {
   display: grid;
   place-items: center;
   font-size: 0.9rem;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .btn-back-menu {
@@ -404,6 +491,7 @@ td {
 }
 
 .adab-card {
+  min-width: 0;
   background: #ffffff;
   border: 1.5px solid #e2e8f0;
   border-radius: 20px;
@@ -414,16 +502,52 @@ td {
 }
 
 .adab-card-media {
-  height: 168px;
-  display: grid;
-  place-items: center;
-  font-size: 3.4rem;
+  height: 225px;
+  width: 100%;
   position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: start center;
+  padding: 6px 12px 0;
+  background: #f8fafc;
 }
 
-.adab-card-media.theme-guru { background: #f8e6c8; }
-.adab-card-media.theme-teman { background: #f5d8d6; }
-.adab-card-media.theme-sekolah { background: #d6ede2; }
+.adab-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  display: block;
+}
+
+.adab-card-emoji-fallback {
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.adab-card-media.theme-guru {
+  background: #ffffff;
+  padding: 4px 12px 0;
+}
+
+.adab-card-media.theme-guru .adab-card-img {
+  object-fit: contain;
+  object-position: center top;
+}
+
+.adab-card-media.theme-teman {
+  background: #ffffff;
+}
+
+.adab-card-media.theme-sekolah {
+  background: #eef7ff;
+  padding: 0;
+}
+
+.adab-card-media.theme-sekolah .adab-card-img {
+  object-fit: cover;
+  object-position: center 85%;
+}
 
 .card-progress-badge {
   position: absolute;
@@ -619,6 +743,14 @@ td {
   text-align: center;
 }
 
+.accordion-illustration img {
+  max-width: 100%;
+  max-height: 140px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
 .accordion-example {
   margin: 10px 0 12px;
   color: #334155;
@@ -657,5 +789,23 @@ td {
   .welcome-banner {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-page {
+    padding: 12px;
+  }
+
+  .login-card {
+    max-width: 100%;
+    min-height: calc(100dvh - 24px);
+    padding: 18px 16px 16px;
+    border-radius: 22px;
+    box-shadow: 6px 6px 0 var(--offset-shadow);
+  }
+
+  .login-card h1 {
+    font-size: 1.55rem;
   }
 }

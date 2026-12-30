@@ -8,14 +8,12 @@
 </head>
 <body class="login-page">
   <main class="login-card">
-    <span class="badge">✦ Petualangan adab baik</span>
-    <div class="school-icon" aria-hidden="true">🏫</div>
-    <h1>Kartu Adab<br />Harianku</h1>
-    <p class="subtitle">Yuk, belajar bersikap baik kepada guru, teman, dan lingkungan sekolah!</p>
-
+    <span class="badge">✦ Kartu Adab Harianku</span>
+    <div class="school-icon" aria-hidden="true">
+      <img src="logo.png" alt="logo">
+    </div>
     <form id="studentLoginForm" novalidate>
       <div class="form-group">
-        <label for="studentName">Siapa namamu?</label>
         <input
           id="studentName"
           type="text"
@@ -24,26 +22,17 @@
           required
         />
       </div>
-
-      <div class="form-group" id="classGroup" style="display: none;">
-        <label for="studentClass">Kelas / Absen (jika ada nama sama)</label>
-        <input id="studentClass" type="text" placeholder="Contoh: 2A / 05" />
-      </div>
-
       <button type="submit" class="btn-primary">
         Mulai belajar <span aria-hidden="true">→</span>
       </button>
       <div id="loginError" class="error-text" role="alert"></div>
     </form>
-
-    <p class="helper-text">Isi namamu dahulu, lalu tekan tombol mulai.</p>
-
     <div class="portal-link-wrap">
       <a href="guru.html" class="portal-link">Masuk ke Portal Guru →</a>
     </div>
   </main>
 
-  <script src="config/env-example.js"></script>
+  <script src="config/env.js"></script>
   <script type="module" src="js/auth-siswa.js"></script>
 </body>
 </html>

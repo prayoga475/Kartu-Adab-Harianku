@@ -10,7 +10,14 @@
   <header class="hub-topbar">
     <div class="hub-topbar-inner">
       <a href="./index.html" class="brand-mini" id="brandHomeLink">
-        <span class="brand-star" aria-hidden="true">✦</span>
+        <span class="brand-star" aria-hidden="true">
+          <img
+            src="./logo..png"
+            alt="Logo Sekolah"
+            class="brand-logo-img"
+            onerror="this.remove(); this.parentElement.textContent = '✦';"
+          />
+        </span>
         <span>Kartu Adab Harianku</span>
       </a>
       <button id="logoutBtn" class="btn-back-menu" type="button">
@@ -68,7 +75,7 @@
     </footer>
   </main>
 
-  <script src="./config/env-example.js"></script>
+  <script src="./config/env.js"></script>
   <script type="module" src="./js/kartu.js"></script>
 </body>
 </html>

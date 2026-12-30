@@ -1,8 +1,26 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+
+const FALLBACK_URL = "https://sjpesleyetmqohfbfvqf.supabase.co";
+const FALLBACK_KEY = "sb_publishable_aw0TyJr1WV6rzuNxJOxmzA_5HqYupbt";
 
 const appConfig = window.APP_CONFIG || {};
-const cleanUrl = String(appConfig.SUPABASE_URL || "").replace(/\/rest\/v1\/?$/, "").replace(/\/+$/, "");
-const supabase = createClient(cleanUrl, appConfig.SUPABASE_ANON_KEY || "");
+const cleanUrl = String(appConfig.SUPABASE_URL || FALLBACK_URL)
+  .replace(/\/rest\/v1\/?$/, "")
+  .replace(/\/+$/, "");
+const supabaseKey = String(appConfig.SUPABASE_ANON_KEY || FALLBACK_KEY).trim();
+
+const supabase = createClient(cleanUrl, supabaseKey, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false
+  },
+  global: {
+    headers: {
+      apikey: supabaseKey,
+      Authorization: `Bearer ${supabaseKey}`
+    }
+  }
+});
 
 export const DEFAULT_ADAB_ITEMS = [
   // KARTU 01: Adab kepada Guru (5 perilaku)
@@ -34,10 +52,10 @@ export function normalizeName(name) {
   return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-export async function getOrCreateStudent(name, className = "") {
+export async function getOrCreateStudent(name, className = "Umum") {
   const cleanName = String(name || "").trim().replace(/\s+/g, " ");
   const normalized = normalizeName(cleanName);
-  const cleanClass = String(className || "").trim();
+  const cleanClass = String(className || "Umum").trim() || "Umum";
 
   const { data: existing, error: findErr } = await supabase
     .from("students")
@@ -48,8 +66,10 @@ export async function getOrCreateStudent(name, className = "") {
   if (findErr) throw findErr;
 
   if (existing) {
-    const patch = { last_login_at: new Date().toISOString() };
-    if (cleanClass) patch.class_name = cleanClass;
+    const patch = {
+      last_login_at: new Date().toISOString(),
+      class_name: existing.class_name || cleanClass
+    };
 
     const { data: updated, error: updErr } = await supabase
       .from("students")
@@ -66,7 +86,7 @@ export async function getOrCreateStudent(name, className = "") {
     id: "stu_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
     name: cleanName,
     normalized_name: normalized,
-    class_name: cleanClass || "Umum",
+    class_name: cleanClass,
     created_at: new Date().toISOString(),
     last_login_at: new Date().toISOString()
   };
